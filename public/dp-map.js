@@ -80,18 +80,16 @@
     setTimeout(()=>map.invalidateSize(),100);
   }
   function openMap(){
-    const panel=$("dpFaultMapPanel"), grid=document.querySelector(".dashboard-grid"), table=document.querySelector(".table-panel"), trend=$("workload-trend-card");
-    panel.hidden=false; if(grid)grid.hidden=true;if(table)table.hidden=true;if(trend)trend.hidden=true;
-    $("dpFaultMapToggle").textContent="Close DP Map";
-    if (!ensureMap()) return;
-    draw();
-    setTimeout(()=>map&&map.invalidateSize(),180);
+    const panel=$("dpFaultMapPanel"); panel.hidden=false;
+    if (!ensureMap()) return; draw(); setTimeout(()=>map&&map.invalidateSize(),180);
   }
   function closeMap(){
-    $("dpFaultMapPanel").hidden=true;
-    const grid=document.querySelector(".dashboard-grid"),table=document.querySelector(".table-panel");
-    if(grid)grid.hidden=false;if(table)table.hidden=false;
-    $("dpFaultMapToggle").textContent="DP Fault Map";
+    $("dpFaultMapPanel").hidden=false;
+  }
+  function openExpandedMap(){
+    const url=location.origin+location.pathname+location.search+"#dp-map";
+    const popup=window.open(url,"glDpFaultMap","popup=yes,width=1400,height=900,resizable=yes,scrollbars=yes");
+    if(!popup) alert("Please allow pop-ups for this dashboard to open the expanded DP map.");
   }
   async function initDpMapControls(){
     try {
@@ -103,8 +101,9 @@
       const message=$("dpMapUnmatchedList");
       if(message) message.textContent="Unable to load DP location data. Check the deployed Fiber/Copper CSV files and refresh.";
     }
-    $("dpFaultMapToggle")?.addEventListener("click",()=> $("dpFaultMapPanel").hidden ? openMap():closeMap());
-    $("dpMapBack")?.addEventListener("click",closeMap);
+    $("dpFaultMapToggle")?.addEventListener("click",openExpandedMap);
+    $("dpMapExpand")?.addEventListener("click",openExpandedMap);
+    if(location.hash==="#dp-map"){document.body.classList.add("dp-map-expanded");$("dpFaultMapPanel").hidden=false;setTimeout(()=>{if(ensureMap())draw();},250);}
     ["dpMapLayer","dpMapArea","dpMapSearch"].forEach(id=>$(id)?.addEventListener(id==="dpMapSearch"?"input":"change",draw));
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",initDpMapControls,{once:true});
