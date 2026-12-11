@@ -1268,3 +1268,52 @@ body.dp-map-expanded .table-panel{display:none!important}
   .dp-alert-map-host .dp-map-panel{height:320px;min-height:320px;padding:10px}
   body.dp-map-expanded #dpAlertsMapHost .dp-map-panel{height:100%;min-height:0}
 }
+
+
+/* DP Alerts map-only expanded state (scoped to the alerts dialog). */
+#dpAlertsModal.dp-map-expanded{
+  display:flex!important;
+  position:fixed!important;
+  inset:0!important;
+  z-index:12000!important;
+  padding:0!important;
+  align-items:stretch!important;
+  justify-content:stretch!important;
+  background:rgba(2,8,23,.97)!important;
+}
+#dpAlertsModal.dp-map-expanded .dp-alert-modal-content{
+  display:flex!important;
+  flex-direction:column!important;
+  width:100vw!important;
+  max-width:none!important;
+  height:100vh!important;
+  max-height:100vh!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-radius:0!important;
+  padding:12px!important;
+}
+#dpAlertsModal.dp-map-expanded .modal-header{
+  display:flex!important;
+  flex:0 0 auto!important;
+  margin-bottom:10px!important;
+}
+#dpAlertsModal.dp-map-expanded .dp-alert-table-wrap{display:none!important}
+#dpAlertsModal.dp-map-expanded #dpAlertsMapHost{flex:1 1 auto!important;min-height:0!important;margin:0!important}
+#dpAlertsModal.dp-map-expanded #dpFaultMapPanel{
+  display:flex!important;
+  flex-direction:column!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  margin:0!important;
+}
+#dpAlertsModal.dp-map-expanded #dpFaultMapPanel #dpFaultMap{
+  flex:1 1 auto!important;
+  height:auto!important;
+  min-height:0!important;
+}
+@media(max-width:700px){
+  #dpAlertsModal.dp-map-expanded .dp-alert-modal-content{padding:8px!important}
+  #dpAlertsModal.dp-map-expanded #dpFaultMapPanel{padding:8px!important}
+}
