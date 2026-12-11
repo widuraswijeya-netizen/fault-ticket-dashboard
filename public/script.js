@@ -523,7 +523,14 @@ document.addEventListener('DOMContentLoaded', function() {
     const closeDpAlertsBtn = document.getElementById("closeDpAlertsBtn");
     if (closeDpAlertsBtn) closeDpAlertsBtn.addEventListener("click", () => {
         const modal = document.getElementById("dpAlertsModal");
+        const mapPanel = document.getElementById("dpFaultMapPanel");
+        const placeholder = window.__dpMapOriginalPlaceholder;
+        if (document.body.classList.contains("dp-map-expanded")) document.body.classList.remove("dp-map-expanded");
+        if (mapPanel && placeholder && placeholder.parentNode) placeholder.parentNode.insertBefore(mapPanel, placeholder);
+        if (placeholder && placeholder.parentNode) placeholder.remove();
+        window.__dpMapOriginalPlaceholder = null;
         if (modal) modal.style.display = "none";
+        if (typeof window.refreshDpFaultMapSize === "function") window.refreshDpFaultMapSize();
     });
 
     const closeModalBtn = document.getElementById('closeModalBtn');
@@ -1357,6 +1364,8 @@ function showDpAlerts() {
     const analysis = buildDpAlertAnalysis(fullData);
     const body = document.getElementById("dpAlertsBody");
     const modal = document.getElementById("dpAlertsModal");
+    const mapPanel = document.getElementById("dpFaultMapPanel");
+    const mapHost = document.getElementById("dpAlertsMapHost");
     if (!body || !modal) return;
 
     body.innerHTML = "";
@@ -1376,7 +1385,18 @@ function showDpAlerts() {
             body.appendChild(tr);
         });
     }
+
+    // Move the existing live map into this dialog. Keeping the same Leaflet
+    // instance preserves the selected information-card filter and marker set.
+    if (mapPanel && mapHost && mapPanel.parentElement !== mapHost) {
+        if (!window.__dpMapOriginalPlaceholder) {
+            window.__dpMapOriginalPlaceholder = document.createComment("DP map original position");
+            mapPanel.parentNode.insertBefore(window.__dpMapOriginalPlaceholder, mapPanel);
+        }
+        mapHost.appendChild(mapPanel);
+    }
     modal.style.display = "flex";
+    if (typeof window.refreshDpFaultMapSize === "function") window.refreshDpFaultMapSize();
 }
 
 function renderTable() {
