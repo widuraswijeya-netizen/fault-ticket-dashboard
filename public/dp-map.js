@@ -76,7 +76,7 @@
       const phones=[...new Set(rows.map(row=>String(row.FA_CONTACT_NUMBER||"").trim()).filter(Boolean))];
       const phoneHtml=phones.length ? phones.map(phone=>`<div class="dp-tooltip-phone">${escapeHtml(phone)}</div>`).join("") : '<div class="dp-tooltip-phone">No telephone number recorded</div>';
       const tooltipHtml=`<div class="dp-hover-card ${loc.type}"><div class="dp-hover-type">${typeLabel}</div><strong>${escapeHtml(loc.code)}</strong><div class="dp-hover-count">${count} pending fault(s)</div><div class="dp-hover-phones"><b>Telephone number(s)</b>${phoneHtml}</div></div>`;
-      const marker=L.marker([loc.lat,loc.lon],{icon:L.divIcon({className:"",html:`<div class="dp-marker ${loc.type}"></div>`,iconSize:[21,21],iconAnchor:[10,10]})});
+      const marker=L.marker([loc.lat,loc.lon],{icon:L.divIcon({className:"",html:`<div class="dp-marker ${loc.type}${count > 1 ? " dp-marker-multiple" : ""}"></div>`,iconSize:[21,21],iconAnchor:[10,10]})});
       marker.bindTooltip(tooltipHtml,{direction:"top",offset:[0,-10],opacity:1,sticky:false});
       marker.addTo(markerLayer);
     });
