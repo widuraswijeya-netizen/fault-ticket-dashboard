@@ -1392,7 +1392,14 @@ function showDpAlerts() {
 
     // Restrict the map in this dialog to DPs that actually have network alerts.
     if (typeof window.setDpFaultMapAlertDps === "function") {
-        window.setDpFaultMapAlertDps([...new Set(analysis.alerts.map(alert => alert.dpKey))]);
+        const alertDpKeys = [...new Set(analysis.alerts.map(alert => alert.dpKey))];
+        const alertDpSet = new Set(alertDpKeys);
+        const alertRows = fullData.filter(row => {
+            if (!isTicketPending(row["Status"])) return false;
+            const parsed = parseDpLoop(row["SA_DP_LOOP"]);
+            return parsed && alertDpSet.has(parsed.dpKey);
+        });
+        window.setDpFaultMapAlertDps(alertDpKeys, alertRows);
     }
 
     // Move the existing live map into this dialog. Keeping the same Leaflet
