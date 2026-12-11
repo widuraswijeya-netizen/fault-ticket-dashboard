@@ -15,7 +15,7 @@
       .then(text => Papa.parse(text,{header:true,skipEmptyLines:true}).data.map(row => ({
         type, code:norm(row["DP Code"]), key:dpKey(row["DP Code"]),
         lat:Number(row.Latitude), lon:Number(row.Longitude),
-      })).filter(x => x.code && x.code !== "DELETED" && Number.isFinite(x.lat) && Number.isFinite(x.lon) && x.lat >= 5.8 && x.lat <= 10.1 && x.lon >= 79.4 && x.lon <= 82.1);
+      })).filter(x => x.code && x.code !== "DELETED" && Number.isFinite(x.lat) && Number.isFinite(x.lon) && x.lat >= 5.8 && x.lat <= 10.1 && x.lon >= 79.4 && x.lon <= 82.1));
   }
   function escapeHtml(value) { return String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;"); }
   function ensureMap() {
