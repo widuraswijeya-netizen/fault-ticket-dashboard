@@ -1194,3 +1194,27 @@ tr.critical-alarm td {
 
 /* Darken the dependable OpenStreetMap tiles without relying on a separate tile host. */
 #dpFaultMap .leaflet-tile{filter:brightness(.78) invert(1) hue-rotate(180deg) saturate(.7) contrast(.92)}
+
+
+/* Side-by-side workload trend and live DP map */
+.analytics-bottom-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch;margin:18px 0 24px}
+.analytics-bottom-row>.trend-card,.analytics-bottom-row>.dp-map-panel{min-width:0;margin:0;width:100%;height:310px;min-height:310px}
+.analytics-bottom-row>.trend-card{grid-column:auto}
+.analytics-bottom-row .trend-chart-container{height:205px;min-height:170px;flex:1}
+.dp-map-preview{padding:16px;display:flex;flex-direction:column;gap:8px;cursor:default}
+.dp-map-preview .dp-map-heading{align-items:center}
+.dp-map-preview .dp-map-heading h2{font-size:18px}
+.dp-map-preview .dp-map-heading p{font-size:12px}
+.dp-map-preview .dp-map-stats{gap:14px;padding:4px 0;font-size:11px}
+.dp-map-preview .dp-map-stats b{font-size:16px}
+.dp-map-preview #dpFaultMap{height:185px;min-height:185px;flex:1}
+.dp-map-preview .dp-map-legend{margin:0;font-size:11px}
+.dp-map-preview .dp-map-unmatched{margin:0;font-size:11px}
+body.dp-map-expanded{overflow:hidden}
+body.dp-map-expanded .dashboard-hero,body.dp-map-expanded .app-header,body.dp-map-expanded .upload-panel,body.dp-map-expanded .worker-app-download,body.dp-map-expanded .top-controls,body.dp-map-expanded .dashboard-grid,body.dp-map-expanded .analytics-bottom-row>.trend-card,body.dp-map-expanded .table-panel,body.dp-map-expanded .modal-overlay{display:none!important}
+body.dp-map-expanded .app-shell{display:block!important;max-width:none;width:100%;padding:12px;margin:0}
+body.dp-map-expanded .analytics-bottom-row{display:block;margin:0}
+body.dp-map-expanded .analytics-bottom-row>.dp-map-panel{height:calc(100vh - 24px);min-height:0;width:100%;padding:16px}
+body.dp-map-expanded .dp-map-preview #dpFaultMap{height:calc(100vh - 190px);min-height:420px}
+@media(max-width:900px){.analytics-bottom-row{grid-template-columns:1fr}.analytics-bottom-row>.trend-card,.analytics-bottom-row>.dp-map-panel{height:300px;min-height:300px}}
+@media(max-width:700px){.analytics-bottom-row{gap:12px}.dp-map-preview{padding:12px}.dp-map-preview #dpFaultMap{height:180px;min-height:180px}}
