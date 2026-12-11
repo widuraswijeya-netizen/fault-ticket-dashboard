@@ -1,5 +1,5 @@
 (() => {
-  let map, markerLayer, locations = [], currentTickets = [], mapReady = false;
+  let map, markerLayer, locations = [], currentTickets = [], mapReady = false, alertDpFilter = null;
   const $ = id => document.getElementById(id);
   const norm = value => String(value || "").trim().toUpperCase();
   function dpKey(value) {
@@ -65,7 +65,7 @@
       ticketsByDp.get(mapKey).push(row);
     });
     // Show only locations with matching pending Fiber or Copper tickets.
-    const shown=locations.filter(loc=>(layer==="both"||loc.type===layer) && (area==="all"||loc.code.startsWith(area+"-")) && (!search||loc.code.includes(search)) && (counts.get(loc.type+"|"+loc.key)||0)>0);
+    const shown=locations.filter(loc=>(layer==="both"||loc.type===layer) && (area==="all"||loc.code.startsWith(area+"-")) && (!search||loc.code.includes(search)) && (counts.get(loc.type+"|"+loc.key)||0)>0 && (!alertDpFilter || alertDpFilter.has(loc.key)));
     let faultTotal=0;
     shown.forEach(loc=>{
       const mapKey=loc.type+"|"+loc.key;
@@ -95,10 +95,12 @@
     $("dpFaultMapPanel").hidden=false;
   }
   function openExpandedMap(){
-    const expanded=document.body.classList.toggle("dp-map-expanded");
+    const modal=$("dpAlertsModal");
+    if(!modal || modal.style.display==="none") return;
+    const expanded=modal.classList.toggle("dp-map-expanded");
     const button=$("dpMapExpand");
     if(button) button.textContent=expanded ? "Return to alerts ↙" : "Expand Map ↗";
-    setTimeout(()=>{if(mapReady) map.invalidateSize();},180);
+    setTimeout(()=>{if(mapReady) map.invalidateSize();},250);
   }
   async function initDpMapControls(){
     try {
@@ -130,5 +132,6 @@
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",initDpMapControls,{once:true});
   else initDpMapControls();
   window.renderDpFaultMap=renderDpFaultMap;
+  window.setDpFaultMapAlertDps=keys=>{alertDpFilter=Array.isArray(keys)?new Set(keys.map(dpKey)):null;if(mapReady)draw();};
   window.refreshDpFaultMapSize=()=>{if(mapReady)setTimeout(()=>map.invalidateSize(),120);};
 })();
