@@ -525,7 +525,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const modal = document.getElementById("dpAlertsModal");
         const mapPanel = document.getElementById("dpFaultMapPanel");
         const placeholder = window.__dpMapOriginalPlaceholder;
-        const modal = document.getElementById("dpAlertsModal");
         if (modal) modal.classList.remove("dp-map-expanded");
         const expandButton = document.getElementById("dpMapExpand");
         if (expandButton) expandButton.textContent = "Expand Map ↗";
