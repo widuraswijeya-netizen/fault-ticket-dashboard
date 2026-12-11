@@ -108,8 +108,8 @@
       if(message) message.textContent=locations.length ? "DP locations loaded. Matching current pending tickets…" : "DP location files loaded, but no valid coordinates were found.";
       // Dashboard rendering can happen before this module finishes loading.
       // Recover the latest ticket array after the location files are ready.
-      if(Array.isArray(window.__glDashboardTickets)){
-        renderDpFaultMap(window.__glDashboardTickets);
+      if(Array.isArray(window.__glDashboardTableRows)){
+        renderDpFaultMap(window.__glDashboardTableRows);
       }
       if(currentTickets.length) draw();
       else {
