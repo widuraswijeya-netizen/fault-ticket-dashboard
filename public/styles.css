@@ -1159,3 +1159,19 @@ tr.critical-alarm td {
 .capacity-track span.near-limit{background:linear-gradient(90deg,#f59e0b,#ef4444)}
 .supabase-capacity-card small{color:#9fb0c8;font-size:10px}
 .capacity-heading span.capacity-warning{color:#fbbf24}
+
+/* DP fault distribution map */
+.dp-map-panel{margin:18px 0 24px;padding:20px;background:rgba(15,23,42,.88);border:1px solid rgba(99,102,241,.22);border-radius:16px;color:#e2e8f0}
+.dp-map-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.dp-map-heading h2{margin:0 0 5px;font-size:22px}.dp-map-heading p{margin:0;color:#9fb0c8;font-size:13px}
+.dp-map-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dp-map-controls select,.dp-map-controls input{padding:10px 12px;border:1px solid #475569;border-radius:9px;background:#17243a;color:#e2e8f0;min-height:40px}
+.dp-map-stats{display:flex;gap:24px;flex-wrap:wrap;padding:14px 0;font-size:13px;color:#a8b2d1}.dp-map-stats b{color:#fff;font-size:18px;margin-right:4px}
+#dpFaultMap{height: min(68vh,680px);min-height:380px;border-radius:12px;overflow:hidden;background:#dbeafe;z-index:1}
+.dp-map-legend{display:flex;align-items:center;gap:8px;color:#cbd5e1;font-size:12px;margin:12px 0 0}
+.dp-dot{width:11px;height:11px;border-radius:50%;display:inline-block;margin-left:10px}.dp-dot.green{background:#16a34a}.dp-dot.yellow{background:#eab308}.dp-dot.red{background:#dc2626}
+.dp-map-unmatched{margin-top:10px;color:#fbbf24;font-size:12px}
+.dp-marker{border:2px solid white;border-radius:50%;box-shadow:0 1px 5px #334155;width:17px;height:17px}
+.dp-marker.green{background:#16a34a}.dp-marker.yellow{background:#eab308}.dp-marker.red{background:#dc2626}
+.dp-popup h3{margin:0 0 6px;font-size:14px}.dp-popup p{margin:3px 0;font-size:12px}
+@media(max-width:700px){.dp-map-panel{padding:12px}.dp-map-controls{width:100%}.dp-map-controls select,.dp-map-controls input{flex:1;min-width:120px}#dpFaultMap{height:60vh;min-height:340px}.dp-map-stats{gap:12px}}
