@@ -6,8 +6,8 @@
     // Ticket values look like "HAR-LMR-0555-014 / 6".
     // Remove the loop suffix after "/", then remove ALL spaces before matching
     // the DP Code column from the location CSV.
-    const s = norm(value).split("/")[0].replace(/\\s+/g, "");
-    const m = s.match(/^([A-Z0-9]+)-([A-Z0-9]+)-(\\d+)-(\\d+)$/);
+    const s = norm(value).split("/")[0].replace(/\s+/g, "");
+    const m = s.match(/^([A-Z0-9]+)-([A-Z0-9]+)-(\d+)-(\d+)$/);
     return m ? `${m[1]}-${m[2]}-${m[3]}-${m[4]}` : s;
   }
   function parseCsv(url, type) {
