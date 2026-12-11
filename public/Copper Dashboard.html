@@ -106,7 +106,7 @@
         <section class="top-controls">
             <div class="save-load-bar">
                 <button id="printTable" class="modern-btn secondary-btn">Print Table</button>
-                <button id="dpFaultMapToggle" class="modern-btn secondary-btn" type="button">DP Fault Map</button>
+                <button id="dpFaultMapToggle" class="modern-btn secondary-btn" type="button">Open DP Fault Map ↗</button>
                 <label class="version-control" for="snapshotVersion">
                     <span>Cloud version</span>
                     <select id="snapshotVersion" class="modern-dropdown" disabled>
@@ -268,26 +268,20 @@
             </div>
         </section>
 
+        <section class="analytics-bottom-row" aria-label="Workload trend and DP map">
+          <div class="info-card trend-card" id="workload-trend-card" hidden>
+            <div class="card-header"><span id="workload-trend-title">Workload Trend</span><span class="tag">Today</span></div>
+            <p id="workload-trend-message" class="trend-message">Combined workload trend is shown by default. Select an information card to focus on that category.</p>
+            <div class="chart-container trend-chart-container" id="workloadTrendChart"></div>
+          </div>
+          <section id="dpFaultMapPanel" class="dp-map-panel dp-map-preview">
+            <div class="dp-map-heading"><div><h2>DP Fault Distribution</h2><p>Live pending Fiber and Copper faults by DP location.</p></div><button id="dpMapExpand" class="modern-btn secondary-btn" type="button">Expand Map ↗</button></div>
+            <div class="dp-map-stats"><span><b id="dpMapTotalDps">0</b> DPs mapped</span><span><b id="dpMapFaults">0</b> pending faults</span><span><b id="dpMapUnmatched">0</b> unmatched</span></div>
+            <div id="dpFaultMap" role="application" aria-label="Interactive DP fault distribution map"></div>
+            <p class="dp-map-legend"><span class="dp-dot green"></span> 0 faults <span class="dp-dot yellow"></span> 1–2 faults <span class="dp-dot red"></span> 3+ faults</p>
+            <div id="dpMapUnmatchedList" class="dp-map-unmatched"></div>
+          </section>
         </section>
-            <section id="dpFaultMapPanel" class="dp-map-panel" hidden>
-  <div class="dp-map-heading"><div><h2>DP Fault Distribution</h2><p>Current pending tickets matched to Fiber and Copper DP locations.</p></div>
-    <div class="dp-map-controls">
-      <select id="dpMapLayer" aria-label="DP location layer"><option value="both">Fiber + Copper</option><option value="fiber">Fiber only</option><option value="copper">Copper only</option></select>
-      <select id="dpMapArea" aria-label="Filter by area"><option value="all">All areas</option><option>GL</option><option>DU</option><option>UNW</option><option>HAR</option><option>IM</option><option>UM</option><option>NF</option></select>
-      <input id="dpMapSearch" type="search" placeholder="Search DP code…" aria-label="Search DP code">
-      <button id="dpMapBack" class="modern-btn secondary-btn" type="button">Back to Dashboard</button>
-    </div>
-  </div>
-  <div class="dp-map-stats"><span><b id="dpMapTotalDps">0</b> DPs mapped</span><span><b id="dpMapFaults">0</b> pending faults matched</span><span><b id="dpMapUnmatched">0</b> unmatched tickets</span></div>
-  <div id="dpFaultMap" role="application" aria-label="Interactive DP fault distribution map"></div>
-  <p class="dp-map-legend"><span class="dp-dot green"></span> 0 faults <span class="dp-dot yellow"></span> 1–2 faults <span class="dp-dot red"></span> 3+ faults</p>
-  <div id="dpMapUnmatchedList" class="dp-map-unmatched"></div>
-</section>
-        <div class="info-card trend-card" id="workload-trend-card" hidden>
-                <div class="card-header"><span id="workload-trend-title">Workload Trend</span><span class="tag">Today</span></div>
-                <p id="workload-trend-message" class="trend-message">Combined workload trend is shown by default. Select an information card to focus on that category.</p>
-                <div class="chart-container trend-chart-container" id="workloadTrendChart"></div>
-            </div>
         <section class="table-panel">
             <div class="table-headline">
                 <div>
