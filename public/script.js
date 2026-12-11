@@ -1048,6 +1048,7 @@ function updateDashboard(data, renderResults = true) {
         );
     });
 
+    if (typeof renderDpFaultMap === "function") renderDpFaultMap(data);
     if (renderResults) renderWorkloadChart();
     return counts;
 }
