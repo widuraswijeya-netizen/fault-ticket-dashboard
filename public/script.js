@@ -525,7 +525,11 @@ document.addEventListener('DOMContentLoaded', function() {
         const modal = document.getElementById("dpAlertsModal");
         const mapPanel = document.getElementById("dpFaultMapPanel");
         const placeholder = window.__dpMapOriginalPlaceholder;
-        if (document.body.classList.contains("dp-map-expanded")) document.body.classList.remove("dp-map-expanded");
+        const modal = document.getElementById("dpAlertsModal");
+        if (modal) modal.classList.remove("dp-map-expanded");
+        const expandButton = document.getElementById("dpMapExpand");
+        if (expandButton) expandButton.textContent = "Expand Map ↗";
+        if (typeof window.setDpFaultMapAlertDps === "function") window.setDpFaultMapAlertDps(null);
         if (mapPanel && placeholder && placeholder.parentNode) placeholder.parentNode.insertBefore(mapPanel, placeholder);
         if (placeholder && placeholder.parentNode) placeholder.remove();
         window.__dpMapOriginalPlaceholder = null;
@@ -1384,6 +1388,11 @@ function showDpAlerts() {
             });
             body.appendChild(tr);
         });
+    }
+
+    // Restrict the map in this dialog to DPs that actually have network alerts.
+    if (typeof window.setDpFaultMapAlertDps === "function") {
+        window.setDpFaultMapAlertDps([...new Set(analysis.alerts.map(alert => alert.dpKey))]);
     }
 
     // Move the existing live map into this dialog. Keeping the same Leaflet
