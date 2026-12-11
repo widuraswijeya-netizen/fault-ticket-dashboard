@@ -3,8 +3,8 @@
   const $ = id => document.getElementById(id);
   const norm = value => String(value || "").trim().toUpperCase();
   function dpKey(value) {
-    const s = norm(value).replace(/\\s+/g, "");
-    const m = s.match(/^([A-Z0-9]+)-([A-Z0-9]+)-(\\d+)-([A-Z]?)(\\d+)$/);
+    const s = norm(value).split(" ").join("");
+    const m = s.match(/^([A-Z0-9]+)-([A-Z0-9]+)-(\d+)-([A-Z]?)(\d+)$/);
     return m ? `${m[1]}-${m[2]}-${m[3]}-${m[5]}` : s;
   }
   function parseCsv(url, type) {
