@@ -16,13 +16,20 @@
   }
   function escapeHtml(value) { return String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;"); }
   function ensureMap() {
-    if(mapReady || !window.L || !$("dpFaultMap")) return;
+    if(mapReady || !$("dpFaultMap")) return false;
+    if (!window.L) {
+      const message=$("dpMapUnmatchedList");
+      if(message) message.textContent="Map library did not load. Please refresh the dashboard; if this continues, the network may be blocking the map CDN.";
+      console.error("DP map cannot initialise: Leaflet (window.L) is unavailable.");
+      return false;
+    }
     map=L.map("dpFaultMap").setView([6.05,80.25],10);
     // Use the reliable OSM tile source and retain the dark map presentation with CSS.
     const baseTiles=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
     baseTiles.on("tileerror",()=>console.warn("DP map base tile failed to load."));
     markerLayer=L.layerGroup().addTo(map); mapReady=true;
     setTimeout(()=>map.invalidateSize(),150);
+    return true;
   }
   function renderDpFaultMap(tickets) {
     currentTickets=Array.isArray(tickets)?tickets:[];
@@ -30,7 +37,7 @@
     if(panel && !panel.hidden && locations.length) draw();
   }
   function draw() {
-    ensureMap(); if(!mapReady) return;
+    if(!ensureMap() || !mapReady) return;
     markerLayer.clearLayers();
     const layer=$("dpMapLayer")?.value || "both", area=$("dpMapArea")?.value || "all", search=norm($("dpMapSearch")?.value);
     const counts=new Map(), ticketsByDp=new Map(), unmatched=[];
@@ -75,7 +82,9 @@
   function openMap(){
     const panel=$("dpFaultMapPanel"), grid=document.querySelector(".dashboard-grid"), table=document.querySelector(".table-panel"), trend=$("workload-trend-card");
     panel.hidden=false; if(grid)grid.hidden=true;if(table)table.hidden=true;if(trend)trend.hidden=true;
-    ensureMap(); draw(); $("dpFaultMapToggle").textContent="Close DP Map";
+    $("dpFaultMapToggle").textContent="Close DP Map";
+    if (!ensureMap()) return;
+    draw();
     setTimeout(()=>map&&map.invalidateSize(),180);
   }
   function closeMap(){
@@ -84,12 +93,21 @@
     if(grid)grid.hidden=false;if(table)table.hidden=false;
     $("dpFaultMapToggle").textContent="DP Fault Map";
   }
-  document.addEventListener("DOMContentLoaded",async()=>{
-    try { locations=(await Promise.all([parseCsv("/fiber_dp_locations.csv","fiber"),parseCsv("/copper_dp_locations.csv","copper")])).flat(); }
-    catch(e){console.error("DP map location load failed:",e);$("dpMapUnmatchedList").textContent="Unable to load DP location CSV files. Check that both files are deployed in the public folder.";}
+  async function initDpMapControls(){
+    try {
+      if (!window.Papa) throw new Error("CSV parser is unavailable");
+      locations=(await Promise.all([parseCsv("/fiber_dp_locations.csv","fiber"),parseCsv("/copper_dp_locations.csv","copper")])).flat();
+      console.info("DP map locations loaded:", locations.length);
+    } catch(e) {
+      console.error("DP map location load failed:",e);
+      const message=$("dpMapUnmatchedList");
+      if(message) message.textContent="Unable to load DP location data. Check the deployed Fiber/Copper CSV files and refresh.";
+    }
     $("dpFaultMapToggle")?.addEventListener("click",()=> $("dpFaultMapPanel").hidden ? openMap():closeMap());
     $("dpMapBack")?.addEventListener("click",closeMap);
     ["dpMapLayer","dpMapArea","dpMapSearch"].forEach(id=>$(id)?.addEventListener(id==="dpMapSearch"?"input":"change",draw));
-  });
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",initDpMapControls,{once:true});
+  else initDpMapControls();
   window.renderDpFaultMap=renderDpFaultMap;
 })();
