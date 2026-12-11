@@ -16,7 +16,8 @@
   }
   function escapeHtml(value) { return String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;"); }
   function ensureMap() {
-    if(mapReady || !$("dpFaultMap")) return false;
+    if(mapReady) return true;
+    if(!$("dpFaultMap")) return false;
     if (!window.L) {
       const message=$("dpMapUnmatchedList");
       if(message) message.textContent="Map library did not load. Please refresh the dashboard; if this continues, the network may be blocking the map CDN.";
@@ -35,6 +36,10 @@
     currentTickets=Array.isArray(tickets)?tickets:[];
     const panel=$("dpFaultMapPanel");
     if(panel && !panel.hidden && locations.length) draw();
+    else if(panel && !panel.hidden){
+      const message=$("dpMapUnmatchedList");
+      if(message) message.textContent="Loading DP location data…";
+    }
   }
   function draw() {
     if(!ensureMap() || !mapReady) return;
@@ -96,9 +101,15 @@
       if (!window.Papa) throw new Error("CSV parser is unavailable");
       locations=(await Promise.all([parseCsv("/fiber_dp_locations.csv","fiber"),parseCsv("/copper_dp_locations.csv","copper")])).flat();
       console.info("DP map locations loaded:", locations.length);
+      const message=$("dpMapUnmatchedList");
+      if(message) message.textContent=locations.length ? "DP locations loaded. Matching current pending tickets…" : "DP location files loaded, but no valid coordinates were found.";
       // Tickets may arrive before the location CSV requests finish. Draw again
       // after both datasets are ready so the preview does not remain at zero.
       if(currentTickets.length) draw();
+      else {
+        const message=$("dpMapUnmatchedList");
+        if(message) message.textContent="DP locations are ready. Waiting for the current ticket list…";
+      }
     } catch(e) {
       console.error("DP map location load failed:",e);
       const message=$("dpMapUnmatchedList");
