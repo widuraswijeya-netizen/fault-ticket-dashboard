@@ -103,8 +103,11 @@
       console.info("DP map locations loaded:", locations.length);
       const message=$("dpMapUnmatchedList");
       if(message) message.textContent=locations.length ? "DP locations loaded. Matching current pending tickets…" : "DP location files loaded, but no valid coordinates were found.";
-      // Tickets may arrive before the location CSV requests finish. Draw again
-      // after both datasets are ready so the preview does not remain at zero.
+      // Dashboard rendering can happen before this module finishes loading.
+      // Recover the latest ticket array after the location files are ready.
+      if(Array.isArray(window.__glDashboardTickets)){
+        renderDpFaultMap(window.__glDashboardTickets);
+      }
       if(currentTickets.length) draw();
       else {
         const message=$("dpMapUnmatchedList");
