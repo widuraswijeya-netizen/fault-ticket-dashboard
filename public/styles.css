@@ -1191,3 +1191,6 @@ tr.critical-alarm td {
 .dp-hover-count{font-weight:700;margin:4px 0 7px}
 .dp-hover-phones{border-top:1px solid rgba(255,255,255,.25);padding-top:6px}
 .dp-tooltip-phone{font-variant-numeric:tabular-nums;padding-top:2px;overflow-wrap:anywhere}
+
+/* Darken the dependable OpenStreetMap tiles without relying on a separate tile host. */
+#dpFaultMap .leaflet-tile{filter:brightness(.78) invert(1) hue-rotate(180deg) saturate(.7) contrast(.92)}
