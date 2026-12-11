@@ -12,13 +12,13 @@
       .then(text => Papa.parse(text,{header:true,skipEmptyLines:true}).data.map(row => ({
         type, code:norm(row["DP Code"]), key:dpKey(row["DP Code"]),
         lat:Number(row.Latitude), lon:Number(row.Longitude),
-        free:Number(row["Free Loops"]||0), used:Number(row["Used Loops"]||0)
-      })).filter(x => x.code && x.code !== "DELETED" && Number.isFinite(x.lat) && Number.isFinite(x.lon) && Math.abs(x.lat)<=90 && Math.abs(x.lon)<=180));
+      })).filter(x => x.code && x.code !== "DELETED" && Number.isFinite(x.lat) && Number.isFinite(x.lon) && x.lat >= 5.8 && x.lat <= 10.1 && x.lon >= 79.4 && x.lon <= 82.1);
   }
+  function escapeHtml(value) { return String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;"); }
   function ensureMap() {
     if(mapReady || !window.L || !$("dpFaultMap")) return;
     map=L.map("dpFaultMap").setView([6.05,80.25],10);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{maxZoom:19,attribution:"© OpenStreetMap © CARTO"}).addTo(map);
     markerLayer=L.layerGroup().addTo(map); mapReady=true;
     setTimeout(()=>map.invalidateSize(),150);
   }
@@ -31,39 +31,42 @@
     ensureMap(); if(!mapReady) return;
     markerLayer.clearLayers();
     const layer=$("dpMapLayer")?.value || "both", area=$("dpMapArea")?.value || "all", search=norm($("dpMapSearch")?.value);
-    const counts=new Map(), matched=new Set(), unmatched=[];
+    const counts=new Map(), ticketsByDp=new Map(), unmatched=[];
     currentTickets.forEach(row=>{
       const status=norm(row.Status);
       if(typeof isTicketPending==="function" && !isTicketPending(status)) return;
-      // SA_DP_LOOP contains "DP code / loop number"; locations CSVs contain only the DP code.
-      // Match using the part before the slash, regardless of spaces around the separator.
-      const raw=norm(row.SA_DP_LOOP);
-      const dpCode=raw.split("/")[0].trim();
+      const serviceType=norm(row.SA_SERVICE_TYPE);
+      // Only Fiber/FTTH and Copper tickets belong on this map; LTE/4G is excluded.
+      const type=/COPPER/.test(serviceType) ? "copper" : (/(FIBER|FTTH)/.test(serviceType) ? "fiber" : "");
+      if(!type) return;
+      const dpCode=norm(row.SA_DP_LOOP).split("/")[0].trim();
       const key=dpKey(dpCode);
-      if(!key || key.split("-").length !== 4){unmatched.push(row);return;}
-      counts.set(key,(counts.get(key)||0)+1);
+      if(!key || key.split("-").length!==4){unmatched.push(row);return;}
+      const mapKey=type+"|"+key;
+      counts.set(mapKey,(counts.get(mapKey)||0)+1);
+      if(!ticketsByDp.has(mapKey)) ticketsByDp.set(mapKey,[]);
+      ticketsByDp.get(mapKey).push(row);
     });
-    // Only display DPs that have at least one pending ticket.
-    const shown=locations.filter(loc=>
-      (layer==="both"||loc.type===layer) &&
-      (area==="all"||loc.code.startsWith(area+"-")) &&
-      (!search||loc.code.includes(search)) &&
-      (counts.get(loc.key)||0)>0
-    );
+    // Show only locations with matching pending Fiber or Copper tickets.
+    const shown=locations.filter(loc=>(layer==="both"||loc.type===layer) && (area==="all"||loc.code.startsWith(area+"-")) && (!search||loc.code.includes(search)) && (counts.get(loc.type+"|"+loc.key)||0)>0);
     let faultTotal=0;
     shown.forEach(loc=>{
-      const count=counts.get(loc.key)||0;
-      matched.add(loc.key);
+      const mapKey=loc.type+"|"+loc.key;
+      const rows=ticketsByDp.get(mapKey)||[];
+      const count=rows.length;
       faultTotal+=count;
-      const color=count>=3?"red":count>0?"yellow":"green";
-      const marker=L.marker([loc.lat,loc.lon],{icon:L.divIcon({className:"",html:`<div class="dp-marker ${color}"></div>`,iconSize:[19,19],iconAnchor:[9,9]})});
-      marker.bindPopup(`<div class="dp-popup"><h3>${loc.code} · ${loc.type.toUpperCase()}</h3><p><b>${count}</b> pending fault(s)</p><p>Used loops: ${loc.used} · Free loops: ${loc.free}</p></div>`);
+      const typeLabel=loc.type==="fiber"?"FIBER":"COPPER";
+      const phones=[...new Set(rows.map(row=>String(row.FA_CONTACT_NUMBER||"").trim()).filter(Boolean))];
+      const phoneHtml=phones.length ? phones.map(phone=>`<div class="dp-tooltip-phone">${escapeHtml(phone)}</div>`).join("") : '<div class="dp-tooltip-phone">No telephone number recorded</div>';
+      const tooltipHtml=`<div class="dp-hover-card ${loc.type}"><div class="dp-hover-type">${typeLabel}</div><strong>${escapeHtml(loc.code)}</strong><div class="dp-hover-count">${count} pending fault(s)</div><div class="dp-hover-phones"><b>Telephone number(s)</b>${phoneHtml}</div></div>`;
+      const marker=L.marker([loc.lat,loc.lon],{icon:L.divIcon({className:"",html:`<div class="dp-marker ${loc.type}"></div>`,iconSize:[21,21],iconAnchor:[10,10]})});
+      marker.bindTooltip(tooltipHtml,{direction:"top",offset:[0,-10],opacity:1,sticky:false});
       marker.addTo(markerLayer);
     });
     $("dpMapTotalDps").textContent=shown.length.toLocaleString();
     $("dpMapFaults").textContent=faultTotal.toLocaleString();
     $("dpMapUnmatched").textContent=unmatched.length.toLocaleString();
-    $("dpMapUnmatchedList").textContent=unmatched.length ? "Some pending tickets have an unrecognised DP-loop format and are not plotted.": "All pending tickets have a recognised DP-loop format.";
+    $("dpMapUnmatchedList").textContent=unmatched.length ? "Some Fiber/Copper tickets have an unrecognised DP-loop format and are not plotted.": "LTE/4G tickets are excluded from this map.";
     if(shown.length && !map._hasInitialBounds){map.fitBounds(L.latLngBounds(shown.map(x=>[x.lat,x.lon])),{padding:[20,20]});map._hasInitialBounds=true;}
     setTimeout(()=>map.invalidateSize(),100);
   }
