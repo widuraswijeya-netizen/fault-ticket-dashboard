@@ -1,5 +1,5 @@
 (() => {
-  let map, markerLayer, locations = [], currentTickets = [], mapReady = false, alertDpFilter = null;
+  let map, markerLayer, locations = [], currentTickets = [], mapReady = false, alertDpFilter = null, alertModeTickets = null;
   const $ = id => document.getElementById(id);
   const norm = value => String(value || "").trim().toUpperCase();
   function dpKey(value) {
@@ -49,7 +49,7 @@
     markerLayer.clearLayers();
     const layer=$("dpMapLayer")?.value || "both", area=$("dpMapArea")?.value || "all", search=norm($("dpMapSearch")?.value);
     const counts=new Map(), ticketsByDp=new Map(), unmatched=[];
-    currentTickets.forEach(row=>{
+    (alertModeTickets || currentTickets).forEach(row=>{
       const status=norm(row.Status);
       if(typeof isTicketPending==="function" && !isTicketPending(status)) return;
       const serviceType=norm(row.SA_SERVICE_TYPE);
@@ -132,6 +132,6 @@
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",initDpMapControls,{once:true});
   else initDpMapControls();
   window.renderDpFaultMap=renderDpFaultMap;
-  window.setDpFaultMapAlertDps=keys=>{alertDpFilter=Array.isArray(keys)?new Set(keys.map(dpKey)):null;if(mapReady)draw();};
+  window.setDpFaultMapAlertDps=(keys,tickets)=>{alertDpFilter=Array.isArray(keys)?new Set(keys.map(dpKey)):null;alertModeTickets=Array.isArray(tickets)?tickets:null;if(mapReady)draw();};
   window.refreshDpFaultMapSize=()=>{if(mapReady)setTimeout(()=>map.invalidateSize(),120);};
 })();
