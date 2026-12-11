@@ -1460,6 +1460,7 @@ function renderTable() {
 
     // Feed the exact same rows shown in the ticket table to the DP map.
     // The map uses SA_DP_LOOP from these rows and the CSV only for coordinates.
+    window.__glDashboardTableRows = filtered;
     if (typeof renderDpFaultMap === "function") renderDpFaultMap(filtered);
 
     const dpAnalysis = buildDpAlertAnalysis(fullData);
