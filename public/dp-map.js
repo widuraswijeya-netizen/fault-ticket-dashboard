@@ -43,11 +43,17 @@
       if(!key || key.split("-").length !== 4){unmatched.push(row);return;}
       counts.set(key,(counts.get(key)||0)+1);
     });
-    const shown=locations.filter(loc=>(layer==="both"||loc.type===layer)&&(area==="all"||loc.code.startsWith(area+"-"))&&(!search||loc.code.includes(search)));
+    // Only display DPs that have at least one pending ticket.
+    const shown=locations.filter(loc=>
+      (layer==="both"||loc.type===layer) &&
+      (area==="all"||loc.code.startsWith(area+"-")) &&
+      (!search||loc.code.includes(search)) &&
+      (counts.get(loc.key)||0)>0
+    );
     let faultTotal=0;
     shown.forEach(loc=>{
       const count=counts.get(loc.key)||0;
-      if(count) matched.add(loc.key);
+      matched.add(loc.key);
       faultTotal+=count;
       const color=count>=3?"red":count>0?"yellow":"green";
       const marker=L.marker([loc.lat,loc.lon],{icon:L.divIcon({className:"",html:`<div class="dp-marker ${color}"></div>`,iconSize:[19,19],iconAnchor:[9,9]})});
