@@ -35,10 +35,12 @@
     currentTickets.forEach(row=>{
       const status=norm(row.Status);
       if(typeof isTicketPending==="function" && !isTicketPending(status)) return;
+      // SA_DP_LOOP contains "DP code / loop number"; locations CSVs contain only the DP code.
+      // Match using the part before the slash, regardless of spaces around the separator.
       const raw=norm(row.SA_DP_LOOP);
-      const parsed=typeof parseDpLoop==="function" ? parseDpLoop(row.SA_DP_LOOP) : null;
-      if(!parsed){unmatched.push(row);return;}
-      const key=parsed.dpKey;
+      const dpCode=raw.split("/")[0].trim();
+      const key=dpKey(dpCode);
+      if(!key || key.split("-").length !== 4){unmatched.push(row);return;}
       counts.set(key,(counts.get(key)||0)+1);
     });
     const shown=locations.filter(loc=>(layer==="both"||loc.type===layer)&&(area==="all"||loc.code.startsWith(area+"-"))&&(!search||loc.code.includes(search)));
