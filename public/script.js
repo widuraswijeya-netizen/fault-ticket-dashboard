@@ -887,6 +887,9 @@ function updateStatusCounts(categoryCounts, status, alarmStatus) {
 }
 
 function updateDashboard(data, renderResults = true) {
+    // Keep the latest dashboard dataset available for the DP map module,
+    // which may finish loading after the first dashboard render.
+    window.__glDashboardTickets = Array.isArray(data) ? data : [];
     const initialCountState = { Open: 0, Ack: 0, Clear: 0, Minor: 0, Major: 0, Critical: 0 };
     const counts = {
         GLDU: { ...initialCountState },
