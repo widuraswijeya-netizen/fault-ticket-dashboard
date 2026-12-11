@@ -95,9 +95,10 @@
     $("dpFaultMapPanel").hidden=false;
   }
   function openExpandedMap(){
-    const url=location.origin+location.pathname+location.search+"#dp-map";
-    const popup=window.open(url,"glDpFaultMap","popup=yes,width=1400,height=900,resizable=yes,scrollbars=yes");
-    if(!popup) alert("Please allow pop-ups for this dashboard to open the expanded DP map.");
+    const expanded=document.body.classList.toggle("dp-map-expanded");
+    const button=$("dpMapExpand");
+    if(button) button.textContent=expanded ? "Return to alerts ↙" : "Expand Map ↗";
+    setTimeout(()=>{if(mapReady) map.invalidateSize();},180);
   }
   async function initDpMapControls(){
     try {
@@ -129,4 +130,5 @@
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",initDpMapControls,{once:true});
   else initDpMapControls();
   window.renderDpFaultMap=renderDpFaultMap;
+  window.refreshDpFaultMapSize=()=>{if(mapReady)setTimeout(()=>map.invalidateSize(),120);};
 })();
