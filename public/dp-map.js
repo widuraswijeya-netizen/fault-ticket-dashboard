@@ -3,9 +3,12 @@
   const $ = id => document.getElementById(id);
   const norm = value => String(value || "").trim().toUpperCase();
   function dpKey(value) {
-    const s = norm(value).split(" ").join("");
-    const m = s.match(/^([A-Z0-9]+)-([A-Z0-9]+)-(\d+)-([A-Z]?)(\d+)$/);
-    return m ? `${m[1]}-${m[2]}-${m[3]}-${m[5]}` : s;
+    // Ticket values look like "HAR-LMR-0555-014 / 6".
+    // Remove the loop suffix after "/", then remove ALL spaces before matching
+    // the DP Code column from the location CSV.
+    const s = norm(value).split("/")[0].replace(/\\s+/g, "");
+    const m = s.match(/^([A-Z0-9]+)-([A-Z0-9]+)-(\\d+)-(\\d+)$/);
+    return m ? `${m[1]}-${m[2]}-${m[3]}-${m[4]}` : s;
   }
   function parseCsv(url, type) {
     return fetch(url, {cache:"no-store"}).then(r => { if(!r.ok) throw new Error("Unable to load "+url); return r.text(); })
@@ -53,7 +56,7 @@
       // Only Fiber/FTTH and Copper tickets belong on this map; LTE/4G is excluded.
       const type=/COPPER/.test(serviceType) ? "copper" : (/(FIBER|FTTH)/.test(serviceType) ? "fiber" : "");
       if(!type) return;
-      const dpCode=norm(row.SA_DP_LOOP).split("/")[0].trim();
+      const dpCode=row.SA_DP_LOOP;
       const key=dpKey(dpCode);
       if(!key || key.split("-").length!==4){unmatched.push(row);return;}
       const mapKey=type+"|"+key;
