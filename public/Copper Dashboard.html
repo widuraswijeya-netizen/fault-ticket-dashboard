@@ -80,7 +80,7 @@
     </div>
         </header>
 
-        <section class="upload-panel upload-capacity-layout">
+        <section class="upload-panel">
             <div class="upload-card">
                 <label class="file-upload">
                     <span class="upload-icon">📄</span>
@@ -89,12 +89,6 @@
                 </label>
                 <p class="upload-help">Supported file type: .csv</p>
             </div>
-            <aside class="supabase-capacity-card" aria-live="polite">
-                <div class="capacity-heading"><strong>Supabase database storage</strong><span id="supabase-capacity-status">Checking…</span></div>
-                <div class="capacity-values"><strong id="supabase-used">—</strong><span id="supabase-remaining">Remaining: —</span></div>
-                <div class="capacity-track"><span id="supabase-capacity-bar"></span></div>
-                <small id="supabase-capacity-note">Live database usage • Free plan allowance</small>
-            </aside>
         </section>
         <section class="worker-app-download" aria-label="Field Worker mobile app">
             <div class="worker-app-download-card">
@@ -122,6 +116,12 @@
         
 
         <section class="dashboard-grid">
+            <aside class="info-card supabase-capacity-card" aria-live="polite">
+                <div class="capacity-heading"><strong>Supabase database storage</strong><span id="supabase-capacity-status">Checking…</span></div>
+                <div class="capacity-values"><strong id="supabase-used">—</strong><span id="supabase-remaining">Remaining: —</span></div>
+                <div class="capacity-track"><span id="supabase-capacity-bar"></span></div>
+                <small id="supabase-capacity-note">Live database usage • Free plan allowance</small>
+            </aside>
             <div class="info-card" id="gldu-ftth-card">
                 <div class="card-header"><span>GL/DU</span><span class="tag">FTTH</span></div>
                 <div class="card-metrics">
