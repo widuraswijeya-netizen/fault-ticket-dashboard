@@ -1218,3 +1218,23 @@ body.dp-map-expanded .analytics-bottom-row>.dp-map-panel{height:calc(100vh - 24p
 body.dp-map-expanded .dp-map-preview #dpFaultMap{height:calc(100vh - 190px);min-height:420px}
 @media(max-width:900px){.analytics-bottom-row{grid-template-columns:1fr}.analytics-bottom-row>.trend-card,.analytics-bottom-row>.dp-map-panel{height:300px;min-height:300px}}
 @media(max-width:700px){.analytics-bottom-row{gap:12px}.dp-map-preview{padding:12px}.dp-map-preview #dpFaultMap{height:180px;min-height:180px}}
+
+
+/* Pulse a red ring around DPs with more than one pending ticket. */
+.dp-marker{position:relative;overflow:visible}
+.dp-marker.dp-marker-multiple::after{
+    content:"";
+    position:absolute;
+    inset:-7px;
+    border:2px solid #ef4444;
+    border-radius:50%;
+    pointer-events:none;
+    animation:dp-multiple-ring 1.35s ease-out infinite;
+}
+@keyframes dp-multiple-ring{
+    0%{transform:scale(.72);opacity:1}
+    75%,100%{transform:scale(1.55);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+    .dp-marker.dp-marker-multiple::after{animation:none;opacity:.95;transform:scale(1.2)}
+}
