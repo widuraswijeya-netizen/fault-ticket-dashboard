@@ -1175,3 +1175,19 @@ tr.critical-alarm td {
 .dp-marker.green{background:#16a34a}.dp-marker.yellow{background:#eab308}.dp-marker.red{background:#dc2626}
 .dp-popup h3{margin:0 0 6px;font-size:14px}.dp-popup p{margin:3px 0;font-size:12px}
 @media(max-width:700px){.dp-map-panel{padding:12px}.dp-map-controls{width:100%}.dp-map-controls select,.dp-map-controls input{flex:1;min-width:120px}#dpFaultMap{height:60vh;min-height:340px}.dp-map-stats{gap:12px}}
+
+/* DP map: dark basemap, distinct Fiber/Copper markers and hover cards */
+#dpFaultMap{background:#101827}
+.dp-marker{width:17px;height:17px;border-radius:50%;border:2px solid #f8fafc;box-shadow:0 0 0 3px rgba(15,23,42,.75),0 2px 8px rgba(0,0,0,.7)}
+.dp-marker.fiber{background:#22d3ee;box-shadow:0 0 0 3px rgba(8,145,178,.35),0 2px 8px rgba(0,0,0,.7)}
+.dp-marker.copper{background:#fb923c;box-shadow:0 0 0 3px rgba(194,65,12,.4),0 2px 8px rgba(0,0,0,.7)}
+.leaflet-tooltip.dp-hover-card-wrap{padding:0;border:0;background:transparent;box-shadow:none}
+.leaflet-tooltip.dp-hover-card-wrap:before{display:none}
+.dp-hover-card{min-width:190px;max-width:280px;padding:10px 12px;border-radius:9px;color:#f8fafc;font-size:12px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2)}
+.dp-hover-card.fiber{background:rgba(8,89,110,.96);border-color:#22d3ee}
+.dp-hover-card.copper{background:rgba(124,45,18,.96);border-color:#fb923c}
+.dp-hover-type{font-size:10px;font-weight:800;letter-spacing:1px;margin-bottom:3px;opacity:.9}
+.dp-hover-card strong{display:block;font-size:13px;overflow-wrap:anywhere}
+.dp-hover-count{font-weight:700;margin:4px 0 7px}
+.dp-hover-phones{border-top:1px solid rgba(255,255,255,.25);padding-top:6px}
+.dp-tooltip-phone{font-variant-numeric:tabular-nums;padding-top:2px;overflow-wrap:anywhere}
