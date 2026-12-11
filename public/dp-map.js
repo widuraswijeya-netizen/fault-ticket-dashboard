@@ -18,7 +18,9 @@
   function ensureMap() {
     if(mapReady || !window.L || !$("dpFaultMap")) return;
     map=L.map("dpFaultMap").setView([6.05,80.25],10);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{maxZoom:19,attribution:"© OpenStreetMap © CARTO"}).addTo(map);
+    // Use the reliable OSM tile source and retain the dark map presentation with CSS.
+    const baseTiles=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+    baseTiles.on("tileerror",()=>console.warn("DP map base tile failed to load."));
     markerLayer=L.layerGroup().addTo(map); mapReady=true;
     setTimeout(()=>map.invalidateSize(),150);
   }
