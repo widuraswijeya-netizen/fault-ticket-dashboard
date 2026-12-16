@@ -348,7 +348,14 @@ function loadSelectedSnapshot(snapshotId) {
     showToast(`Loaded ${formatSnapshotLabel(snapshot, snapshotIndex)}.`, 'success');
 }
 
+let cloudUploadInProgress = false;
+
 async function updateCloudData() {
+    if (cloudUploadInProgress) return;
+    cloudUploadInProgress = true;
+    const uploadButton = document.getElementById('updateCloudBtn');
+    if (uploadButton) uploadButton.disabled = true;
+    try {
     const csvFileInput = document.getElementById('csvFile');
     const selectedFile = csvFileInput?.files?.[0] || null;
 
@@ -438,6 +445,10 @@ async function updateCloudData() {
     } catch (error) {
         console.error('Cloud Error:', error);
         showToast('Failed to update cloud storage. ' + (error.message || ''), 'error', 9000);
+    }
+    } finally {
+        cloudUploadInProgress = false;
+        if (uploadButton) uploadButton.disabled = false;
     }
 }
 
@@ -589,8 +600,19 @@ function handleFile() {
         complete: results => {
             fullData = results.data.filter(row => row["Assigned WG"] && !row["Assigned WG"].includes("PM-SSU"));
             viewingHistoricalSnapshot = false;
+            if (results.errors && results.errors.length) {
+                console.error("CSV parsing warnings:", results.errors);
+                showToast('CSV loaded with parsing warnings. Cloud upload was not started; check the file format.', 'warning', 9000);
+                return;
+            }
+            if (!fullData.length) {
+                showToast('No valid ticket rows found. Cloud upload was not started.', 'warning', 7000);
+                return;
+            }
             updateDashboard(fullData);
             renderTable();
+            showToast('CSV loaded. Uploading to Cloud automatically…', 'info', 5000);
+            await updateCloudData();
         }
     });
 }
