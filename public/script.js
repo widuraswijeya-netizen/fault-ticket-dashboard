@@ -272,8 +272,7 @@ function updateCsvModifiedDisplay(value) {
 function formatSnapshotTime(snapshot) {
     return new Date(snapshot.csv_modified_at || snapshot.captured_at).toLocaleTimeString([], {
         hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
+        minute: '2-digit'
     });
 }
 
@@ -1241,17 +1240,22 @@ function renderWorkloadChart() {
         const chart = new google.visualization.AreaChart(container);
         chart.draw(chartData, {
             backgroundColor: 'transparent',
-            isStacked: 'percent',
-            areaOpacity: 0.82,
+            isStacked: true,
+            areaOpacity: 0.86,
             colors: ['#72d5f0', '#91efa9', '#f6bd60'],
-            chartArea: { left: 48, top: 18, width: '88%', height: '72%' },
-            hAxis: { textStyle: { color: '#cbd5e1' }, slantedText: true },
+            chartArea: { left: 58, top: 22, width: '86%', height: '70%' },
+            hAxis: {
+                textStyle: { color: '#cbd5e1', fontSize: 10 },
+                slantedText: false,
+                maxAlternation: 1,
+                showTextEvery: Math.max(1, Math.ceil(rows.length / 8)
+                )
+            },
             vAxis: {
                 minValue: 0,
-                maxValue: 1,
-                format: 'percent',
+                format: 'short',
                 textStyle: { color: '#cbd5e1' },
-                gridlines: { color: '#334155' }
+                gridlines: { color: '#334155', count: 5 }
             },
             legend: { position: 'bottom', textStyle: { color: '#e2e8f0' } },
             tooltip: { isHtml: false }
