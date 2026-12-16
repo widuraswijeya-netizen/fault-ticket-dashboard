@@ -1199,7 +1199,11 @@ function renderWorkloadChart() {
     }
 
     google.charts.setOnLoadCallback(() => {
-        let cumulativeCompleted = 0;
+        const completedIds = new Set();
+        const cumulativeCompletedByCategory = {
+            GLDU: 0, GLDUFTTH: 0, UNWHAR: 0, UNWHARIMFTTH: 0,
+            UMNF: 0, IM: 0, "4G": 0, UG: 0
+        };
 
         const rows = dailySnapshots.map((snapshot, index) => {
             const counts = updateDashboard(snapshot.tickets, false);
@@ -1211,18 +1215,30 @@ function renderWorkloadChart() {
                     Clear: total.Clear + category.Clear
                 }), { Open: 0, Ack: 0, Clear: 0 });
 
-            // Completed is cumulative: add ticket IDs that disappeared
-            // between consecutive snapshots, preserving the existing definition.
+            // Match the dashboard Completed KPI: count each ticket ID only
+            // once across today's snapshots, even if it later reappears.
             if (index > 0) {
-                const completedByCategory = getCompletedCounts(
-                    dailySnapshots[index - 1].tickets,
-                    snapshot.tickets
-                );
-                const completedThisUpload = selectedCategory
-                    ? completedByCategory[selectedCategory]
-                    : Object.values(completedByCategory).reduce((sum, value) => sum + value, 0);
-                cumulativeCompleted += completedThisUpload;
+                const previousTickets = dailySnapshots[index - 1].tickets || [];
+                const currentTickets = snapshot.tickets || [];
+                const currentIds = new Set(currentTickets.map(normalizeTicketId).filter(Boolean));
+
+                previousTickets.forEach(row => {
+                    const id = normalizeTicketId(row);
+                    if (!id || currentIds.has(id) || completedIds.has(id)) return;
+
+                    const completedForTicket = getCompletedCounts([row], currentTickets);
+                    const category = Object.keys(cumulativeCompletedByCategory)
+                        .find(key => completedForTicket[key] > 0);
+                    if (!category) return;
+
+                    completedIds.add(id);
+                    cumulativeCompletedByCategory[category]++;
+                });
             }
+
+            const cumulativeCompleted = selectedCategory
+                ? cumulativeCompletedByCategory[selectedCategory]
+                : Object.values(cumulativeCompletedByCategory).reduce((sum, value) => sum + value, 0);
 
             return [
                 formatSnapshotTime(snapshot),
