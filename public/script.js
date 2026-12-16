@@ -1232,17 +1232,33 @@ function renderWorkloadChart() {
             ];
         });
 
+        // Draw independent areas from the zero baseline, not stacked.
+        // Google Charts paints later series over earlier ones, so order them
+        // largest-to-smallest to keep the smallest area visible in front.
+        const seriesInfo = [
+            { name: 'Not-Completed', index: 1, color: '#72d5f0' },
+            { name: 'Completed', index: 2, color: '#91efa9' },
+            { name: 'Cleared', index: 3, color: '#f6bd60' }
+        ].map(series => ({
+            ...series,
+            total: rows.reduce((sum, row) => sum + Number(row[series.index] || 0), 0)
+        })).sort((a, b) => b.total - a.total);
+
+        const chartRows = rows.map(row => [
+            row[0],
+            ...seriesInfo.map(series => row[series.index])
+        ]);
         const chartData = google.visualization.arrayToDataTable([
-            ['Time', 'Not-Completed', 'Completed', 'Cleared'],
-            ...rows
+            ['Time', ...seriesInfo.map(series => series.name)],
+            ...chartRows
         ]);
 
         const chart = new google.visualization.AreaChart(container);
         chart.draw(chartData, {
             backgroundColor: 'transparent',
-            isStacked: true,
-            areaOpacity: 0.86,
-            colors: ['#72d5f0', '#91efa9', '#f6bd60'],
+            isStacked: false,
+            areaOpacity: 0.78,
+            colors: seriesInfo.map(series => series.color),
             chartArea: { left: 58, top: 22, width: '86%', height: '70%' },
             hAxis: {
                 textStyle: { color: '#cbd5e1', fontSize: 10 },
