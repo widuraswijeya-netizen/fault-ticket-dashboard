@@ -953,7 +953,13 @@ function updateDashboard(data, renderResults = true) {
             updateStatusCounts(counts.IM, status, alarmStatus);
         } 
         else if (is4G) {
-            updateStatusCounts(counts["4G"], status, alarmStatus);
+            // LTE/4G Cleared counts are limited to the requested responsibility LEAs.
+            // Open/Acknowledged LTE tickets remain classified as 4G regardless of LEA.
+            const allowed4GClearedLeas = new Set(["GL", "DU", "UNW", "HAR", "UM", "NF", "IM"]);
+            const isClearedStatus = status.includes("CLOSED") ||
+                status.includes("RESOLVED") || status.includes("CLEARED");
+            const statusFor4G = isClearedStatus && !allowed4GClearedLeas.has(lea) ? "" : status;
+            updateStatusCounts(counts["4G"], statusFor4G, alarmStatus);
         } 
         else if (isUG && ["GL", "DU", "HAR", "UNW", "UM", "NF", "IM"].includes(lea)) {
             updateStatusCounts(counts.UG, status, alarmStatus);
