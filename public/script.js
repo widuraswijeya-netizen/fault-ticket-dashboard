@@ -1193,10 +1193,10 @@ function renderWorkloadChart() {
 
     if (selectedCategory) {
         title.textContent = `${categoryLabels[selectedCategory]} Workload Trend`;
-        message.textContent = 'Open, acknowledged, pending, and completed tickets. Completed means the ID existed in the previous CSV but is absent from the next CSV.';
+        message.textContent = 'Ticket distribution over time: Not-Completed (Open + Acknowledged), Completed, and Cleared.';
     } else {
         title.textContent = 'All Information Cards — Workload Trend';
-        message.textContent = 'Combined totals for all information cards. Completed means a ticket ID disappeared from the next CSV snapshot.';
+        message.textContent = 'Combined ticket distribution over time: Not-Completed (Open + Acknowledged), Completed, and Cleared.';
     }
 
     google.charts.setOnLoadCallback(() => {
@@ -1212,9 +1212,8 @@ function renderWorkloadChart() {
                     Clear: total.Clear + category.Clear
                 }), { Open: 0, Ack: 0, Clear: 0 });
 
-            // Each new CSV upload contributes the tickets that disappeared
-            // since the previous upload. Keep adding those completed tickets
-            // so the Completed trend is cumulative and never moves downward.
+            // Completed is cumulative: add ticket IDs that disappeared
+            // between consecutive snapshots, preserving the existing definition.
             if (index > 0) {
                 const completedByCategory = getCompletedCounts(
                     dailySnapshots[index - 1].tickets,
@@ -1223,33 +1222,39 @@ function renderWorkloadChart() {
                 const completedThisUpload = selectedCategory
                     ? completedByCategory[selectedCategory]
                     : Object.values(completedByCategory).reduce((sum, value) => sum + value, 0);
-
                 cumulativeCompleted += completedThisUpload;
             }
 
             return [
                 formatSnapshotTime(snapshot),
-                selectedCounts.Open,
-                selectedCounts.Ack,
-                selectedCounts.Clear,
-                cumulativeCompleted
+                selectedCounts.Open + selectedCounts.Ack,
+                cumulativeCompleted,
+                selectedCounts.Clear
             ];
         });
 
         const chartData = google.visualization.arrayToDataTable([
-            ['Time', 'Open', 'Acknowledged', 'Cleared Status', 'Completed'],
+            ['Time', 'Not-Completed', 'Completed', 'Cleared'],
             ...rows
         ]);
 
-        const chart = new google.visualization.LineChart(container);
+        const chart = new google.visualization.AreaChart(container);
         chart.draw(chartData, {
             backgroundColor: 'transparent',
-            colors: ['#38bdf8', '#fbbf24', '#10b981', '#a78bfa'],
-            chartArea: { left: 48, top: 20, width: '88%', height: '72%' },
+            isStacked: 'percent',
+            areaOpacity: 0.82,
+            colors: ['#72d5f0', '#91efa9', '#f6bd60'],
+            chartArea: { left: 48, top: 18, width: '88%', height: '72%' },
             hAxis: { textStyle: { color: '#cbd5e1' }, slantedText: true },
-            vAxis: { minValue: 0, textStyle: { color: '#cbd5e1' }, gridlines: { color: '#334155' } },
+            vAxis: {
+                minValue: 0,
+                maxValue: 1,
+                format: 'percent',
+                textStyle: { color: '#cbd5e1' },
+                gridlines: { color: '#334155' }
+            },
             legend: { position: 'bottom', textStyle: { color: '#e2e8f0' } },
-            pointSize: 5
+            tooltip: { isHtml: false }
         });
     });
 }
