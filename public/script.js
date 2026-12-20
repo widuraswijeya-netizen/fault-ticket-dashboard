@@ -621,7 +621,7 @@ function handleFile() {
     Papa.parse(file, {
         header: true,
         skipEmptyLines: true,
-        complete: results => {
+        complete: async results => {
             fullData = results.data.filter(row => row["Assigned WG"] && !row["Assigned WG"].includes("PM-SSU"));
             viewingHistoricalSnapshot = false;
             if (results.errors && results.errors.length) {
