@@ -37,7 +37,7 @@ function setAuthenticatedUser(user) {
 
 async function signInWithServiceNumber(serviceNumber, password, errorElement) {
     serviceNumber = String(serviceNumber || '').trim();
-    if (!/^\\d{6}$/.test(serviceNumber)) {
+    if (!/^\d{6}$/.test(serviceNumber)) {
         if (errorElement) errorElement.textContent = 'Enter a valid 6-digit service number.';
         return false;
     }
