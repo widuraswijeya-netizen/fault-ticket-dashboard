@@ -4,6 +4,8 @@ if (window.google && window.google.charts) {
 
 const PASSWORD_POLICY_MESSAGE = 'Use at least 10 characters with an uppercase letter, a lowercase letter, a number, and a special character.';
 let sessionHeartbeatTimer = null;
+// Prevent an older startup session check from overriding a newer login/logout.
+let dashboardAuthVersion = 0;
 
 function hasStrongPassword(password) {
     return password.length >= 10 && /[A-Z]/.test(password) && /[a-z]/.test(password) && /[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password);
@@ -35,16 +37,19 @@ function setAuthenticatedUser(user) {
 
 async function signInWithServiceNumber(serviceNumber, password, errorElement) {
     serviceNumber = String(serviceNumber || '').trim();
-    if (!/^\d{6}$/.test(serviceNumber)) {
+    if (!/^\\d{6}$/.test(serviceNumber)) {
         if (errorElement) errorElement.textContent = 'Enter a valid 6-digit service number.';
         return false;
     }
 
+    // Invalidate any /api/me request started during initial page loading.
+    const authVersion = ++dashboardAuthVersion;
     try {
         const response = await fetch('/api/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
+            cache: 'no-store',
             body: JSON.stringify({ serviceNumber, password })
         });
 
@@ -54,8 +59,21 @@ async function signInWithServiceNumber(serviceNumber, password, errorElement) {
             return false;
         }
 
+        // Confirm the browser received and can use the new session cookie before
+        // switching the desktop dashboard out of its login screen.
+        const sessionResponse = await fetch('/api/me', {
+            credentials: 'include',
+            cache: 'no-store'
+        });
+        const sessionResult = await sessionResponse.json().catch(() => ({}));
+        if (!sessionResponse.ok || !sessionResult.user) {
+            if (errorElement) errorElement.textContent = 'Login was accepted, but the session could not be established. Please try again.';
+            return false;
+        }
+        if (authVersion !== dashboardAuthVersion) return false;
+
         if (errorElement) errorElement.textContent = '';
-        setAuthenticatedUser(result.user);
+        setAuthenticatedUser(sessionResult.user);
         return true;
     } catch (error) {
         console.error('Login failed:', error);
@@ -65,14 +83,18 @@ async function signInWithServiceNumber(serviceNumber, password, errorElement) {
 }
 
 async function restoreDashboardSession() {
+    // A login or logout that starts while this request is in flight takes priority.
+    const authVersion = dashboardAuthVersion;
     try {
         const response = await fetch('/api/me', { credentials: 'include', cache: 'no-store' });
+        if (authVersion !== dashboardAuthVersion) return false;
         if (!response.ok) {
             setAuthenticatedUser(null);
             return false;
         }
 
         const result = await response.json();
+        if (authVersion !== dashboardAuthVersion) return false;
         const valid = setAuthenticatedUser(result.user);
         if (valid) {
             await loadCloudData();
@@ -80,6 +102,7 @@ async function restoreDashboardSession() {
         }
         return valid;
     } catch (error) {
+        if (authVersion !== dashboardAuthVersion) return false;
         console.error('Unable to restore login session:', error);
         setAuthenticatedUser(null);
         return false;
@@ -107,7 +130,8 @@ function setupAuth() {
     const logoutButton = document.getElementById('logoutDashboardBtn');
     if (logoutButton) {
         logoutButton.addEventListener('click', async () => {
-            await fetch('/api/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
+            ++dashboardAuthVersion;
+            await fetch('/api/logout', { method: 'POST', credentials: 'include', cache: 'no-store' }).catch(() => {});
             setAuthenticatedUser(null);
         });
     }
