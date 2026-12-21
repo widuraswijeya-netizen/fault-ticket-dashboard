@@ -554,6 +554,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const button = document.getElementById(id);
         if (button) button.addEventListener("click", showDpAlerts);
     });
+    const copyCurrentTableBtn = document.getElementById("copyCurrentTableBtn");
+    if (copyCurrentTableBtn) copyCurrentTableBtn.addEventListener("click", copyCurrentTable);
     const closeDpAlertsBtn = document.getElementById("closeDpAlertsBtn");
     if (closeDpAlertsBtn) closeDpAlertsBtn.addEventListener("click", () => {
         const modal = document.getElementById("dpAlertsModal");
@@ -1629,6 +1631,48 @@ function renderTable() {
         tbody.appendChild(tr);
     });
     table.appendChild(tbody);
+}
+
+async function copyCurrentTable() {
+    const table = document.getElementById("output");
+    const headerRow = table?.querySelector("thead tr");
+    if (!table || !headerRow) {
+        showToast("There is no ticket table to copy.", "warning");
+        return;
+    }
+
+    // Copy only the table currently rendered after the selected info-card filter.
+    const rows = [headerRow, ...Array.from(table.querySelectorAll("tbody tr"))];
+    const tsv = rows.map(row =>
+        Array.from(row.querySelectorAll("th, td")).map(cell =>
+            (cell.innerText || cell.textContent || "")
+                .replace(/\\r?\\n/g, " ")
+                .replace(/\\t/g, " ")
+                .trim()
+        ).join("\\t")
+    ).join("\\n");
+
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(tsv);
+        } else {
+            const helper = document.createElement("textarea");
+            helper.value = tsv;
+            helper.setAttribute("readonly", "");
+            helper.style.position = "fixed";
+            helper.style.opacity = "0";
+            helper.style.pointerEvents = "none";
+            document.body.appendChild(helper);
+            helper.select();
+            const copied = document.execCommand("copy");
+            helper.remove();
+            if (!copied) throw new Error("Clipboard copy was blocked");
+        }
+        showToast(`Copied ${Math.max(0, rows.length - 1)} visible ticket rows. Paste into Excel.`, "success");
+    } catch (error) {
+        console.error("Copy current ticket table failed:", error);
+        showToast("Could not access the clipboard. Check browser permissions and try again.", "error");
+    }
 }
 
 function printFilteredTable() {
