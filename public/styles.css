@@ -1441,3 +1441,12 @@ body.dp-map-expanded .table-panel{display:none!important}
 @media(max-width:700px){
   #dpAlertsMapHost #dpFaultMapPanel.dp-map-preview{padding:10px!important}
 }
+
+
+/* Copy button in the ticket table heading */
+.table-headline{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.copy-table-btn{flex:0 0 auto;white-space:nowrap}
+@media(max-width:600px){
+  .table-headline{align-items:flex-start;flex-wrap:wrap}
+  .copy-table-btn{width:100%}
+}
