@@ -1641,16 +1641,15 @@ async function copyCurrentTable() {
         return;
     }
 
-    // Copy only the table currently rendered after the selected info-card filter.
+    // Copy only the currently rendered table, including the active info-card filter.
     const rows = [headerRow, ...Array.from(table.querySelectorAll("tbody tr"))];
     const tsv = rows.map(row =>
         Array.from(row.querySelectorAll("th, td")).map(cell =>
             (cell.innerText || cell.textContent || "")
-                .replace(/\\r?\\n/g, " ")
-                .replace(/\\t/g, " ")
+                .replace(/[\r\n\t]+/g, " ")
                 .trim()
-        ).join("\\t")
-    ).join("\\n");
+        ).join("\t")
+    ).join("\n");
 
     try {
         if (navigator.clipboard && window.isSecureContext) {
@@ -1660,15 +1659,16 @@ async function copyCurrentTable() {
             helper.value = tsv;
             helper.setAttribute("readonly", "");
             helper.style.position = "fixed";
-            helper.style.opacity = "0";
-            helper.style.pointerEvents = "none";
+            helper.style.left = "-9999px";
+            helper.style.top = "0";
             document.body.appendChild(helper);
             helper.select();
+            helper.setSelectionRange(0, helper.value.length);
             const copied = document.execCommand("copy");
             helper.remove();
             if (!copied) throw new Error("Clipboard copy was blocked");
         }
-        showToast(`Copied ${Math.max(0, rows.length - 1)} visible ticket rows. Paste into Excel.`, "success");
+        showToast("Copied " + Math.max(0, rows.length - 1) + " visible ticket rows. Paste into Excel.", "success");
     } catch (error) {
         console.error("Copy current ticket table failed:", error);
         showToast("Could not access the clipboard. Check browser permissions and try again.", "error");
