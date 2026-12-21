@@ -1381,3 +1381,63 @@ body.dp-map-expanded .table-panel{display:none!important}
   .analytics-bottom-row>.dp-map-panel.dp-map-preview .dp-map-stats b{font-size:15px}
   .analytics-bottom-row>.dp-map-panel.dp-map-preview .dp-map-unmatched{padding:16px 12px 8px;font-size:10px}
 }
+
+
+/* DP Alerts: the map is reparented out of .analytics-bottom-row.
+   Restore a normal-flow Leaflet container in the modal instead of relying
+   on the dashboard preview's full-bleed/absolute-positioned layout. */
+#dpAlertsMapHost #dpFaultMapPanel.dp-map-preview{
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  isolation:auto!important;
+  overflow:hidden!important;
+  padding:16px!important;
+}
+#dpAlertsMapHost #dpFaultMapPanel .dp-map-heading,
+#dpAlertsMapHost #dpFaultMapPanel .dp-map-stats,
+#dpAlertsMapHost #dpFaultMapPanel .dp-map-unmatched{
+  position:static!important;
+  inset:auto!important;
+  z-index:auto!important;
+  width:auto!important;
+  margin:0!important;
+  pointer-events:auto!important;
+}
+#dpAlertsMapHost #dpFaultMapPanel .dp-map-heading{
+  flex:0 0 auto!important;
+  padding:0!important;
+  background:none!important;
+}
+#dpAlertsMapHost #dpFaultMapPanel .dp-map-stats{
+  flex:0 0 auto!important;
+  padding:4px 0!important;
+}
+#dpAlertsMapHost #dpFaultMapPanel #dpFaultMap{
+  position:relative!important;
+  inset:auto!important;
+  z-index:1!important;
+  display:block!important;
+  width:100%!important;
+  height:220px!important;
+  min-height:220px!important;
+  flex:1 1 220px!important;
+}
+#dpAlertsMapHost #dpFaultMapPanel .dp-map-unmatched{
+  flex:0 0 auto!important;
+  padding:0!important;
+  background:none!important;
+}
+#dpAlertsModal.dp-map-expanded #dpFaultMapPanel.dp-map-preview{
+  height:100%!important;
+  min-height:0!important;
+  padding:12px!important;
+}
+#dpAlertsModal.dp-map-expanded #dpFaultMapPanel #dpFaultMap{
+  height:auto!important;
+  min-height:0!important;
+  flex:1 1 auto!important;
+}
+@media(max-width:700px){
+  #dpAlertsMapHost #dpFaultMapPanel.dp-map-preview{padding:10px!important}
+}
